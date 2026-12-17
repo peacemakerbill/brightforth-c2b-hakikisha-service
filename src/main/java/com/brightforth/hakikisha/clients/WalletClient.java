@@ -9,5 +9,5 @@ import org.springframework.web.service.annotation.HttpExchange;
 @HttpExchange
 public interface WalletClient {
     @GetExchange(url = "/internal/accounts")
-    AccountsPage accounts(@RequestParam("page") int page, @RequestParam("size") int size);
+    AccountsPage accounts(@RequestParam int page, @RequestParam int size);
 }
