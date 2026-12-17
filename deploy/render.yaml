@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: brightforth-hakikisha-service
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: CONSOLE_ENABLED
+        value: "false"
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_PUBLIC_KEY
+        sync: false
+      - key: INTERNAL_API_KEY
+        sync: false
+      - key: WALLET_SERVICE_URL
+        sync: false
+      - key: AUTH_SERVICE_URL
+        sync: false
+      - key: HAKIKISHA_SHORTCODE
+        sync: false
+      - key: HAKIKISHA_USERNAME
+        sync: false
+      - key: HAKIKISHA_PASSWORD
+        sync: false

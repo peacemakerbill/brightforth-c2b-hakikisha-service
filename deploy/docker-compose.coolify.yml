@@ -1,0 +1,11 @@
+services:
+  brightforth-hakikisha-service:
+    build:
+      context: ..
+    env_file:
+      - env/production.env
+    environment:
+      PORT: "9110"
+    expose:
+      - "9110"
+    restart: unless-stopped

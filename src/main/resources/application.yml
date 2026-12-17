@@ -1,0 +1,53 @@
+server:
+  port: ${SERVER_PORT:9110}
+
+spring:
+  application:
+    name: brightforth-hakikisha-service
+  config:
+    import: "optional:file:.env[.properties]"
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/brightforth_hakikisha?replicaSet=rs0&directConnection=true}
+  data:
+    mongodb:
+      auto-index-creation: true
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
+
+jwt:
+  public-key: ${JWT_PUBLIC_KEY}
+
+internal:
+  api-key: ${INTERNAL_API_KEY}
+
+app:
+  allowed-origins: ${ALLOWED_ORIGINS:http://localhost:*,http://127.0.0.1:*}
+
+wallet:
+  service:
+    url: ${WALLET_SERVICE_URL:http://localhost:9105}
+
+hakikisha:
+  # The paybill the lookup answers for. A request for any other shortcode is refused.
+  shortcode: ${HAKIKISHA_SHORTCODE}
+  # The credentials Safaricom is given. There are no defaults on purpose.
+  auth:
+    username: ${HAKIKISHA_USERNAME}
+    password: ${HAKIKISHA_PASSWORD}
+    token-ttl-seconds: ${HAKIKISHA_TOKEN_TTL_SECONDS:3599}
+  staff-roles: ${HAKIKISHA_STAFF_ROLES:ADMIN,FINANCE}
+  sync:
+    enabled: ${HAKIKISHA_SYNC_ENABLED:true}
+    interval-seconds: ${HAKIKISHA_SYNC_INTERVAL_SECONDS:300}
+    page-size: ${HAKIKISHA_SYNC_PAGE_SIZE:200}
+    delete-stale: ${HAKIKISHA_SYNC_DELETE_STALE:true}
+    read-timeout-seconds: ${HAKIKISHA_SYNC_READ_TIMEOUT_SECONDS:20}
+    fallback:
+      enabled: ${HAKIKISHA_FALLBACK_ENABLED:true}
+      wait-seconds: ${HAKIKISHA_FALLBACK_WAIT_SECONDS:3}
+      cooldown-seconds: ${HAKIKISHA_FALLBACK_COOLDOWN_SECONDS:30}
+
+console:
+  enabled: ${CONSOLE_ENABLED:true}

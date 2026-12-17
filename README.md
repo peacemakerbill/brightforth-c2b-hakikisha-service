@@ -1,0 +1,216 @@
+<img src="docs/assets/banner.svg" width="100%" alt="Brightforth Hakikisha Service">
+
+# Brightforth Hakikisha Service
+
+[![CI](https://github.com/peacemakerbill/brightforth-hakikisha-service/actions/workflows/ci.yml/badge.svg)](https://github.com/peacemakerbill/brightforth-hakikisha-service/actions/workflows/ci.yml)
+
+When a customer pays a paybill by hand, Safaricom can first ask the business whose account the number belongs to, and show that name on the customer's phone before they enter their PIN. This service answers that question for Brightforth. The account number is the owner's phone number, and the answer is the name on their wallet.
+
+Java 21, Spring Boot 4.2, MongoDB. Runs on port `9110`.
+
+## Contents
+
+- [What it does](#what-it-does)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [API](#api)
+- [Registering with Safaricom](#registering-with-safaricom)
+- [Project layout](#project-layout)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Troubleshooting](#troubleshooting)
+
+## What it does
+
+<img src="docs/assets/flow.svg" width="100%" alt="How a paybill name lookup is answered">
+
+- Gives Safaricom a token for the credentials you chose, and checks that token on every lookup
+- Answers `name-lookup` from its own copy of the wallet accounts, so Safaricom never waits on another service. The answer must come back in a few seconds
+- Refuses a request for any shortcode other than your paybill
+- Treats an unknown number, a frozen wallet, a wallet with no name and a number shared by two wallets the same way. All of them get `Invalid account number`, so the lookup never tells a stranger which numbers have wallets
+- Keeps its copy fresh by reading the wallet's account list every five minutes, and asks the wallet directly when a number is not found, for a short, bounded wait
+- A kill switch for administrators, a log of lookups with the account number masked and no names (kept for 30 days), and a console page to try a lookup
+
+## Getting started
+
+To run the whole platform at once, start with the [root repository](https://github.com/peacemakerbill/brightforth). The steps below run this service by itself. The wallet service must be running, because that is where the accounts come from.
+
+### 1. Install the requirements
+
+- JDK 21 (`java -version` should say 21)
+- MongoDB 7 or 8. This service needs no transactions, so a single node is enough
+- Git
+
+Maven is not needed. The wrapper (`./mvnw`) downloads it.
+
+### 2. Create the settings
+
+```bash
+git clone https://github.com/peacemakerbill/brightforth-hakikisha-service.git
+cd brightforth-hakikisha-service
+cp .env.example .env
+```
+
+Copy `JWT_PUBLIC_KEY` and `INTERNAL_API_KEY` from the auth service's `.env`. They must be identical. If you have not created them yet, the commands are in the [auth service setup](https://github.com/peacemakerbill/brightforth-auth-service#3-create-the-keys).
+
+Then set the three values that are specific to this service:
+
+```text
+HAKIKISHA_SHORTCODE=<the same number as MPESA_PAYBILL in the wallet service>
+HAKIKISHA_USERNAME=<a name of your choosing>
+HAKIKISHA_PASSWORD=<at least 16 characters, for example the output of: openssl rand -hex 24>
+```
+
+There are no defaults for these, on purpose. The service refuses to start without them. Safaricom is given the username and password when you ask for Hakikisha.
+
+### 3. Run it
+
+```bash
+./mvnw spring-boot:run
+```
+
+On Windows use `mvnw.cmd spring-boot:run`. Check that it is up:
+
+```bash
+curl http://localhost:9110/health
+```
+
+Then open **http://localhost:9110/console**, sign in with an administrator account, and try a lookup for a phone number that has a wallet. The console asks for a token for you, so you never handle the credentials.
+
+## Configuration
+
+Settings are read from environment variables, or from `.env` in the project root. `.env` is git-ignored.
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `HAKIKISHA_SHORTCODE` | yes |  | Your paybill. A lookup for any other shortcode is refused |
+| `HAKIKISHA_USERNAME` | yes |  | The username Safaricom is given |
+| `HAKIKISHA_PASSWORD` | yes |  | The password Safaricom is given. At least 16 characters, and not the same as the username |
+| `JWT_PUBLIC_KEY` | yes |  | RSA public key that verifies staff tokens. Base64 DER. Same value in all services |
+| `INTERNAL_API_KEY` | yes |  | Key for service-to-service calls. At least 32 characters. Same value in all services |
+| `MONGODB_URI` | no | `mongodb://localhost:27017/brightforth_hakikisha?replicaSet=rs0&directConnection=true` | MongoDB connection string |
+| `WALLET_SERVICE_URL` | production | `http://localhost:9105` | Where the wallet service is |
+| `AUTH_SERVICE_URL` | production | `http://localhost:9101` | Where the auth service is, for the list of logged-out sessions |
+| `SERVER_PORT` | no | `9110` | HTTP port |
+| `ALLOWED_ORIGINS` | production | `http://localhost:*,http://127.0.0.1:*` | Origins allowed by CORS, comma separated |
+| `CONSOLE_ENABLED` | no | `true` | Serves the test console at `/console`. **Set to `false` in production** |
+| `HAKIKISHA_TOKEN_TTL_SECONDS` | no | `3599` | How long a token given to Safaricom lasts |
+| `HAKIKISHA_STAFF_ROLES` | no | `ADMIN,FINANCE` | Roles allowed to use the admin endpoints |
+| `HAKIKISHA_SYNC_INTERVAL_SECONDS` | no | `300` | How often the account list is read from the wallet |
+| `HAKIKISHA_SYNC_PAGE_SIZE` | no | `200` | Accounts read per request |
+| `HAKIKISHA_SYNC_DELETE_STALE` | no | `true` | Drops accounts the wallet no longer lists, after a complete read |
+| `HAKIKISHA_FALLBACK_WAIT_SECONDS` | no | `3` | How long a lookup waits for the wallet when a number is not in the copy |
+| `HAKIKISHA_FALLBACK_COOLDOWN_SECONDS` | no | `30` | How long the service stops asking the wallet after it fails to answer |
+
+## API
+
+Safaricom calls two endpoints. Everything under `/api/v1/admin` is for staff and expects `Authorization: Bearer <access token>` from the auth service. `/health` is open.
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/oauth2/v1/generate?grant_type=client_credentials` | Safaricom exchanges the username and password (Basic auth) for a token |
+| `POST` | `/api/v1/c2b/hakikisha/name-lookup` | Safaricom asks whose account a number is. Needs the token as a Bearer header |
+| `GET` | `/api/v1/admin/status` | Whether lookups are on, the shortcode, size of the copy, last sync, lookups by outcome in the last day |
+| `POST` | `/api/v1/admin/lookup` | Switch lookups on or off, body `{"enabled": false}` (administrators) |
+| `POST` | `/api/v1/admin/sync` | Read the wallet's account list now |
+| `GET` | `/api/v1/admin/lookups` | Recent lookups, with the account number masked |
+| `GET` | `/api/v1/admin/accounts?q=` | Search the copy of the accounts by phone number, name or user id. At least 3 characters |
+
+A lookup answers like this:
+
+```json
+{
+  "requestId": "6f3c1c3a-8f0e-4d0a-b0a2-5f8f3d7c2d11",
+  "timestamp": "20261218123045",
+  "accountName": "John Mwangi",
+  "accountNumber": "254712345678",
+  "shortcode": "600992"
+}
+```
+
+Errors are `422` for missing fields, `400` for an invalid shortcode or account number, and `500` for anything else. Every route is listed in [docs/api.md](docs/api.md). A Postman collection is in [`postman/`](postman/).
+
+## Registering with Safaricom
+
+1. Deploy the service on a public HTTPS address, for example `https://hakikisha.example.com`. The console and `/internal` paths should not be reachable from the internet.
+2. Ask Safaricom for the C2B Hakikisha (name lookup) product on your paybill. You will be asked for the token address, `https://hakikisha.example.com/oauth2/v1/generate`, the lookup address, `https://hakikisha.example.com/api/v1/c2b/hakikisha/name-lookup`, and the username and password from your `.env`.
+3. Make sure the wallet service has your paybill in `MPESA_PAYBILL` and that this service has the same number in `HAKIKISHA_SHORTCODE`.
+4. Open a wallet in the app, so it has a name and a phone number, and try a lookup from the console.
+
+Safaricom controls the sandbox and production details of this product, and they change. Check the Daraja Developer Portal for the current steps.
+
+## Project layout
+
+```text
+src/main/java/com/brightforth/hakikisha/
+├── controllers/     HTTP endpoints
+├── services/        lookup, the copy of the accounts, the sync, the kill switch, the audit log
+├── models/          MongoDB documents, with enums in models/enums/
+├── dto/             request and response types
+├── clients/         calls to other services
+├── config/          Spring configuration and settings
+├── security/        tokens given to Safaricom, staff tokens, access rules
+├── exceptions/      error types and handlers
+└── utils/           stateless helpers
+```
+
+## Testing
+
+```bash
+./mvnw verify
+```
+
+This is the same command CI runs on every push and pull request. It runs the unit tests for phone numbers and token handling, and checks that the service compiles and packages.
+
+## Deployment
+
+### Docker
+
+```bash
+docker build -t brightforth-hakikisha-service .
+cp deploy/env/production.env.example production.env   # fill this in, do not commit it
+docker run -d --name brightforth-hakikisha-service --restart unless-stopped \
+  --env-file production.env -p 127.0.0.1:9110:9110 brightforth-hakikisha-service
+```
+
+### Hosting platforms
+
+Ready-made files for Render, Fly.io, Railway and Coolify are in [`deploy/`](deploy/), with a short guide.
+
+### Before going live
+
+- [ ] New secrets, not the ones from your laptop
+- [ ] `ALLOWED_ORIGINS` is your real frontend address
+- [ ] `CONSOLE_ENABLED=false`
+- [ ] `/internal/**` blocked at the proxy
+- [ ] `HAKIKISHA_PASSWORD` is long and random, and only Safaricom and this service have it
+- [ ] The wallet service is reachable from this one, and the copy of the accounts is not empty (`GET /api/v1/admin/status`)
+
+## Troubleshooting
+
+| Problem | What to check |
+|---|---|
+| The service stops at start with a message about `HAKIKISHA_` | A required value is missing or too short. The message names it |
+| Every lookup says `Invalid shortcode` | `HAKIKISHA_SHORTCODE` does not match the paybill Safaricom sends |
+| A real customer gets `Invalid account number` | `GET /api/v1/admin/accounts?q=` for the number. If it is missing, the owner has not opened their wallet yet. If it is there, check that it is not frozen and that no other wallet has the same number |
+| The copy of the accounts is empty | The wallet service is down, or `WALLET_SERVICE_URL` or `INTERNAL_API_KEY` is wrong. `POST /api/v1/admin/sync` shows the error |
+| Lookups stopped working for everyone | The switch may be off. `GET /api/v1/admin/status` shows `enabled`, and an administrator can switch it on again |
+| `401` on the token endpoint | The username or password sent by Safaricom does not match `.env` |
+| `401` on every staff request | The token has expired, or `JWT_PUBLIC_KEY` does not match the key pair the auth service signs with |
+| CORS error in the browser | Add the frontend origin to `ALLOWED_ORIGINS` and restart |
+| Port 9110 already in use | Find the process with `lsof -i :9110`, or set `SERVER_PORT` |
+
+## Other repositories
+
+| Repository | Contents |
+|---|---|
+| [brightforth](https://github.com/peacemakerbill/brightforth) | Start here: architecture, local setup, production deployment |
+| [brightforth-auth-service](https://github.com/peacemakerbill/brightforth-auth-service) | Accounts, sign-in, 2FA, passkeys, KYC, roles |
+| [brightforth-wallet-service](https://github.com/peacemakerbill/brightforth-wallet-service) | Double-entry ledger, M-Pesa deposits and payouts, paybill, withdrawals |
+| **brightforth-hakikisha-service** (this repository) | Name lookup that Safaricom calls before a paybill payment |
+| [brightforth-funding-service](https://github.com/peacemakerbill/brightforth-funding-service) | Campaigns, contributions, milestone releases, refunds |
+| [brightforth-flutter-frontend](https://github.com/peacemakerbill/brightforth-flutter-frontend) | The app, for web, Android, iOS and desktop |
+
+---
+
+Built in Nairobi by [Bill Graham Peacemaker](https://github.com/peacemakerbill).

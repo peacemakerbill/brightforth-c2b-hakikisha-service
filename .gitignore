@@ -1,0 +1,16 @@
+target/
+.env
+.env.*
+!.env.example
+*.log
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+deploy/env/production.env
+
+.factorypath
+
+bin/
