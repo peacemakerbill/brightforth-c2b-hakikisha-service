@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: brightforth-hakikisha-service
+    name: brightforth-c2b-hakikisha-service
     runtime: docker
     dockerfilePath: ./Dockerfile
     dockerContext: .

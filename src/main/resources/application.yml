@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: brightforth-hakikisha-service
+    name: brightforth-c2b-hakikisha-service
   config:
     import: "optional:file:.env[.properties]"
   mongodb:

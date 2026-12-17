@@ -1,5 +1,5 @@
 services:
-  brightforth-hakikisha-service:
+  brightforth-c2b-hakikisha-service:
     build:
       context: ..
     env_file:

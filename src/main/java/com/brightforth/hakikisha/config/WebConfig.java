@@ -40,6 +40,6 @@ public class WebConfig implements WebMvcConfigurer {
 
     @GetMapping("/health")
     public Map<String, String> health() {
-        return Map.of("status", "UP", "service", "brightforth-hakikisha-service");
+        return Map.of("status", "UP", "service", "brightforth-c2b-hakikisha-service");
     }
 }

@@ -9,10 +9,10 @@
         <relativePath/>
     </parent>
     <groupId>com.brightforth</groupId>
-    <artifactId>brightforth-hakikisha-service</artifactId>
+    <artifactId>brightforth-c2b-hakikisha-service</artifactId>
     <version>1.0.0</version>
-    <name>brightforth-hakikisha-service</name>
-    <description>Brightforth Hakikisha service: the M-Pesa C2B name lookup</description>
+    <name>brightforth-c2b-hakikisha-service</name>
+    <description>Brightforth C2B Hakikisha service: the M-Pesa C2B name lookup</description>
     <properties>
         <java.version>21</java.version>
         <jjwt.version>0.12.6</jjwt.version>

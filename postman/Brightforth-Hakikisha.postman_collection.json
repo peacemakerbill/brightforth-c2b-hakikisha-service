@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Brightforth Hakikisha",
-    "description": "brightforth-hakikisha-service. Folders 1 and 2 are the two calls Safaricom makes. The staff requests need a Brightforth login with the ADMIN or FINANCE role. Keep the credentials in your local copy only.",
+    "name": "Brightforth C2B Hakikisha",
+    "description": "brightforth-c2b-hakikisha-service. Folders 1 and 2 are the two calls Safaricom makes. The staff requests need a Brightforth login with the ADMIN or FINANCE role. Keep the credentials in your local copy only.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {

@@ -1,4 +1,4 @@
-# Deploying brightforth-hakikisha-service
+# Deploying brightforth-c2b-hakikisha-service
 
 All options build the `Dockerfile` in the repository root. Set the variables from `env/production.env.example` on the platform, MongoDB can be a single node here, because this service needs no transactions.
 

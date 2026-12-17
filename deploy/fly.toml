@@ -1,4 +1,4 @@
-app = "brightforth-hakikisha-service"
+app = "brightforth-c2b-hakikisha-service"
 primary_region = "jnb"
 
 [build]

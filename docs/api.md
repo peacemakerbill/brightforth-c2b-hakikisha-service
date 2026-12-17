@@ -1,4 +1,4 @@
-# Hakikisha Service: all routes
+# C2B Hakikisha Service: all routes
 
 Generated from the controllers. Request and response bodies are in the Postman collection and the source.
 

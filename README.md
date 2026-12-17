@@ -1,12 +1,14 @@
-<img src="docs/assets/banner.svg" width="100%" alt="Brightforth Hakikisha Service">
+<img src="docs/assets/banner.svg" width="100%" alt="Brightforth C2B Hakikisha Service">
 
-# Brightforth Hakikisha Service
+# Brightforth C2B Hakikisha Service
 
-[![CI](https://github.com/peacemakerbill/brightforth-hakikisha-service/actions/workflows/ci.yml/badge.svg)](https://github.com/peacemakerbill/brightforth-hakikisha-service/actions/workflows/ci.yml)
+[![CI](https://github.com/peacemakerbill/brightforth-c2b-hakikisha-service/actions/workflows/ci.yml/badge.svg)](https://github.com/peacemakerbill/brightforth-c2b-hakikisha-service/actions/workflows/ci.yml)
 
 When a customer pays a paybill by hand, Safaricom can first ask the business whose account the number belongs to, and show that name on the customer's phone before they enter their PIN. This service answers that question for Brightforth. The account number is the owner's phone number, and the answer is the name on their wallet.
 
 Java 21, Spring Boot 4.2, MongoDB. Runs on port `9110`.
+
+This service is the C2B half of Hakikisha: the name shown to a customer before they pay the paybill. The other half, the name check before the wallet pays money out to a phone (B2C Hakikisha), is part of the [wallet service](https://github.com/peacemakerbill/brightforth-wallet-service), because it needs the wallet's ledger and Safaricom credentials. Brightforth makes no business-to-business payments, so there is no B2B Hakikisha.
 
 ## Contents
 
@@ -46,8 +48,8 @@ Maven is not needed. The wrapper (`./mvnw`) downloads it.
 ### 2. Create the settings
 
 ```bash
-git clone https://github.com/peacemakerbill/brightforth-hakikisha-service.git
-cd brightforth-hakikisha-service
+git clone https://github.com/peacemakerbill/brightforth-c2b-hakikisha-service.git
+cd brightforth-c2b-hakikisha-service
 cp .env.example .env
 ```
 
@@ -167,10 +169,10 @@ This is the same command CI runs on every push and pull request. It runs the uni
 ### Docker
 
 ```bash
-docker build -t brightforth-hakikisha-service .
+docker build -t brightforth-c2b-hakikisha-service .
 cp deploy/env/production.env.example production.env   # fill this in, do not commit it
-docker run -d --name brightforth-hakikisha-service --restart unless-stopped \
-  --env-file production.env -p 127.0.0.1:9110:9110 brightforth-hakikisha-service
+docker run -d --name brightforth-c2b-hakikisha-service --restart unless-stopped \
+  --env-file production.env -p 127.0.0.1:9110:9110 brightforth-c2b-hakikisha-service
 ```
 
 ### Hosting platforms
@@ -207,7 +209,7 @@ Ready-made files for Render, Fly.io, Railway and Coolify are in [`deploy/`](depl
 | [brightforth](https://github.com/peacemakerbill/brightforth) | Start here: architecture, local setup, production deployment |
 | [brightforth-auth-service](https://github.com/peacemakerbill/brightforth-auth-service) | Accounts, sign-in, 2FA, passkeys, KYC, roles |
 | [brightforth-wallet-service](https://github.com/peacemakerbill/brightforth-wallet-service) | Double-entry ledger, M-Pesa deposits and payouts, paybill, withdrawals |
-| **brightforth-hakikisha-service** (this repository) | Name lookup that Safaricom calls before a paybill payment |
+| **brightforth-c2b-hakikisha-service** (this repository) | Name lookup that Safaricom calls before a paybill payment |
 | [brightforth-funding-service](https://github.com/peacemakerbill/brightforth-funding-service) | Campaigns, contributions, milestone releases, refunds |
 | [brightforth-flutter-frontend](https://github.com/peacemakerbill/brightforth-flutter-frontend) | The app, for web, Android, iOS and desktop |
 
