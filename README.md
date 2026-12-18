@@ -13,6 +13,7 @@ This service is the C2B half of Hakikisha: the name shown to a customer before t
 ## Contents
 
 - [What it does](#what-it-does)
+- [How it works](#how-it-works)
 - [Getting started](#getting-started)
 - [Configuration](#configuration)
 - [API](#api)
@@ -32,6 +33,32 @@ This service is the C2B half of Hakikisha: the name shown to a customer before t
 - Treats an unknown number, a frozen wallet, a wallet with no name and a number shared by two wallets the same way. All of them get `Invalid account number`, so the lookup never tells a stranger which numbers have wallets
 - Keeps its copy fresh by reading the wallet's account list every five minutes, and asks the wallet directly when a number is not found, for a short, bounded wait
 - A kill switch for administrators, a log of lookups with the account number masked and no names (kept for 30 days), and a console page to try a lookup
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
+
+## How it works
+
+When a customer pays to a paybill number, Safaricom can ask the owner of the paybill whose account the number is, and show that name to the customer before they pay. This service answers that question.
+
+### Answering a name lookup
+
+<img src="docs/assets/seq-lookup.svg" width="100%" alt="Sequence: Safaricom asks for a name">
+
+Only the shortcode that is configured is answered. A number that is unknown, frozen, has no name, or is shared by more than one account all get the same answer, `Invalid account number`, so the service never reveals why.
+
+### Keeping the copy fresh
+
+<img src="docs/assets/seq-sync.svg" width="100%" alt="Sequence: reading the account list from the wallet every five minutes">
+
+Lookups are answered from a local copy so that they are fast and the wallet is not asked every time. When a number is missing from the copy, one direct lookup is made before the service gives up.
+
+### Privacy and controls
+
+| What | How it works |
+|---|---|
+| Lookup log | The number is masked and no name is kept. Entries are deleted after 30 days |
+| Kill switch | `POST /api/v1/admin/lookup` with `{"enabled": false}` stops answering at once |
+| Status | `GET /api/v1/admin/status` shows the shortcode, the size of the copy, the last sync and the outcomes of the last day |
 
 ## Getting started
 
