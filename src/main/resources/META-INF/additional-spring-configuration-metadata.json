@@ -1,0 +1,113 @@
+{
+  "properties": [
+    {
+      "name": "jwt.public-key",
+      "type": "java.lang.String",
+      "description": "RSA public key that verifies access tokens. Base64 of the X.509 DER bytes. Same value in all services. Env: JWT_PUBLIC_KEY."
+    },
+    {
+      "name": "internal.api-key",
+      "type": "java.lang.String",
+      "description": "Shared key for service to service calls. At least 32 characters. Env: INTERNAL_API_KEY."
+    },
+    {
+      "name": "app.allowed-origins",
+      "type": "java.util.List<java.lang.String>",
+      "description": "Browser origin patterns allowed by CORS, comma separated. Env: ALLOWED_ORIGINS.",
+      "defaultValue": "http://localhost:*,http://127.0.0.1:*"
+    },
+    {
+      "name": "AUTH_SERVICE_URL",
+      "type": "java.lang.String",
+      "description": "Base URL of the auth service. It is polled for signed-out sessions, so a token stops working at once after sign-out. Env: AUTH_SERVICE_URL.",
+      "defaultValue": "http://localhost:9101"
+    },
+    {
+      "name": "wallet.service.url",
+      "type": "java.lang.String",
+      "description": "Base URL of the wallet service, which supplies the accounts the lookup answers from. Env: WALLET_SERVICE_URL.",
+      "defaultValue": "http://localhost:9105"
+    },
+    {
+      "name": "hakikisha.shortcode",
+      "type": "java.lang.String",
+      "description": "The paybill the lookup answers for. A request for any other shortcode is refused. No default. Env: HAKIKISHA_SHORTCODE."
+    },
+    {
+      "name": "hakikisha.auth.username",
+      "type": "java.lang.String",
+      "description": "The username Safaricom is given to call the lookup. No default on purpose. Env: HAKIKISHA_USERNAME."
+    },
+    {
+      "name": "hakikisha.auth.password",
+      "type": "java.lang.String",
+      "description": "The password Safaricom is given to call the lookup. At least 16 characters, and different from the username. No default on purpose. Env: HAKIKISHA_PASSWORD."
+    },
+    {
+      "name": "hakikisha.auth.token-ttl-seconds",
+      "type": "java.lang.Long",
+      "description": "How long a token handed to Safaricom stays valid, in seconds. At least 60. Env: HAKIKISHA_TOKEN_TTL_SECONDS.",
+      "defaultValue": 3599
+    },
+    {
+      "name": "hakikisha.staff-roles",
+      "type": "java.util.List<java.lang.String>",
+      "description": "Roles allowed to use the staff routes, comma separated. Env: HAKIKISHA_STAFF_ROLES.",
+      "defaultValue": "ADMIN,FINANCE"
+    },
+    {
+      "name": "hakikisha.sync.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether the list of accounts is copied from the wallet service on a schedule. Env: HAKIKISHA_SYNC_ENABLED.",
+      "defaultValue": true
+    },
+    {
+      "name": "hakikisha.sync.interval-seconds",
+      "type": "java.lang.Integer",
+      "description": "How often the accounts are copied from the wallet service, in seconds. Env: HAKIKISHA_SYNC_INTERVAL_SECONDS.",
+      "defaultValue": 300
+    },
+    {
+      "name": "hakikisha.sync.page-size",
+      "type": "java.lang.Integer",
+      "description": "How many accounts are fetched from the wallet service at a time. Env: HAKIKISHA_SYNC_PAGE_SIZE.",
+      "defaultValue": 200
+    },
+    {
+      "name": "hakikisha.sync.delete-stale",
+      "type": "java.lang.Boolean",
+      "description": "Whether copied accounts that the wallet service no longer lists are removed. Env: HAKIKISHA_SYNC_DELETE_STALE.",
+      "defaultValue": true
+    },
+    {
+      "name": "hakikisha.sync.read-timeout-seconds",
+      "type": "java.lang.Integer",
+      "description": "How long to wait for the wallet service to answer while copying accounts, in seconds. Env: HAKIKISHA_SYNC_READ_TIMEOUT_SECONDS.",
+      "defaultValue": 20
+    },
+    {
+      "name": "hakikisha.sync.fallback.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether a name that is not found triggers one quick copy of the accounts before the lookup answers. Env: HAKIKISHA_FALLBACK_ENABLED.",
+      "defaultValue": true
+    },
+    {
+      "name": "hakikisha.sync.fallback.wait-seconds",
+      "type": "java.lang.Integer",
+      "description": "How long a lookup waits for that quick copy before it answers, in seconds. Env: HAKIKISHA_FALLBACK_WAIT_SECONDS.",
+      "defaultValue": 3
+    },
+    {
+      "name": "hakikisha.sync.fallback.cooldown-seconds",
+      "type": "java.lang.Integer",
+      "description": "The least time between two quick copies, in seconds. Env: HAKIKISHA_FALLBACK_COOLDOWN_SECONDS.",
+      "defaultValue": 30
+    },
+    {
+      "name": "console.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether the browser console is served at /console. Turn off in production. Env: CONSOLE_ENABLED.",
+      "defaultValue": true
+    }
+  ]
+}
