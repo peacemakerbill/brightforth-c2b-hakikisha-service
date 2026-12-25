@@ -17,6 +17,7 @@ This service is the C2B half of Hakikisha: the name shown to a customer before t
 - [Getting started](#getting-started)
 - [Configuration](#configuration)
 - [API](#api)
+- [The console and Postman](#the-console-and-postman)
 - [Registering with Safaricom](#registering-with-safaricom)
 - [Project layout](#project-layout)
 - [Testing](#testing)
@@ -128,6 +129,9 @@ Settings are read from environment variables, or from `.env` in the project root
 | `HAKIKISHA_SYNC_INTERVAL_SECONDS` | no | `300` | How often the account list is read from the wallet |
 | `HAKIKISHA_SYNC_PAGE_SIZE` | no | `200` | Accounts read per request |
 | `HAKIKISHA_SYNC_DELETE_STALE` | no | `true` | Drops accounts the wallet no longer lists, after a complete read |
+| `HAKIKISHA_SYNC_ENABLED` | no | `true` | Turns the scheduled copy of wallet accounts on or off |
+| `HAKIKISHA_SYNC_READ_TIMEOUT_SECONDS` | no | `20` | How long to wait for the wallet service on each read |
+| `HAKIKISHA_FALLBACK_ENABLED` | no | `true` | When a name is not found, makes one quick copy of the accounts before the lookup answers |
 | `HAKIKISHA_FALLBACK_WAIT_SECONDS` | no | `3` | How long a lookup waits for the wallet when a number is not in the copy |
 | `HAKIKISHA_FALLBACK_COOLDOWN_SECONDS` | no | `30` | How long the service stops asking the wallet after it fails to answer |
 
@@ -157,7 +161,7 @@ A lookup answers like this:
 }
 ```
 
-Errors are `422` for missing fields, `400` for an invalid shortcode or account number, and `500` for anything else. Every route is listed in [docs/api.md](docs/api.md). A Postman collection is in [`postman/`](postman/).
+Errors are `422` for missing fields, `400` for an invalid shortcode or account number, and `500` for anything else. All 8 routes are in [docs/api.md](docs/api.md), with who may call each one and the fields of its request body. Each can also be tried from the **All endpoints** tab of the [console](#the-console-and-postman), and a Postman collection with a request for every route is in [`postman/`](postman/).
 
 ## Registering with Safaricom
 
@@ -167,6 +171,30 @@ Errors are `422` for missing fields, `400` for an invalid shortcode or account n
 4. Open a wallet in the app, so it has a name and a phone number, and try a lookup from the console.
 
 Safaricom controls the sandbox and production details of this product, and they change. Check the Daraja Developer Portal for the current steps.
+
+## The console and Postman
+
+There are two ways to try this service without the app.
+
+### The console
+
+The console is a small web page that talks to the service the way the app does. `./dev.sh start` serves it on its own at **http://localhost:9210**, and the service serves the same files at **http://localhost:9110/console** unless `CONSOLE_ENABLED=false`. It is for development only. Do not publish it.
+
+**Signing in and signing up.** The first page offers an email or username with a password, a passkey, and a social account. Google, GitHub, Facebook and Apple are always listed, once under sign in and once under create an account, so the same four buttons are there on every console. A provider can be clicked when its client ID and secret are in the auth service `.env` and the administrator has switched it on. Until then its button is greyed out and says why. Signing in with a provider for the first time creates the account, so it is also the way to sign up. If the auth service on port 9101 is not running, the page says so.
+
+**Tabs.** Status, Try a lookup, Accounts and Recent lookups.
+
+**All endpoints.** The last tab, under the Developer heading, lists every route of this service (8 in all), grouped by area and searchable. Each route shows who may call it, then a form with its path values, query parameters, a sample JSON body or a file picker, and a Send button. The answer appears under the form and in the traffic panel on the right. Deleting and money-moving routes ask first. Routes that need the internal API key have a field for it. Nothing is saved in the page; the list is generated from the controllers when the console is built.
+
+### Postman
+
+[`postman/Brightforth-Hakikisha.postman_collection.json`](postman/Brightforth-Hakikisha.postman_collection.json) holds a request for every route of the service, in folders that follow the paths. Import it, then:
+
+1. Open the collection variables. Set `email` and `password` to an account that exists. `baseUrl` is `http://localhost:9110` and `authUrl` is `http://localhost:9101`.
+2. Run **Login (run this first)**. Its test script stores `token` and `userId` for the other requests.
+3. Call anything. A request's description says who may call it. Admin requests need an account with that role.
+
+Path values such as `{{postId}}` are collection variables too: fill them in from earlier answers. Keep `internalApiKey` in your own copy of the collection and never commit it.
 
 ## Project layout
 

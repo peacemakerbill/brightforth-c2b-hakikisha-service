@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Brightforth C2B Hakikisha",
-    "description": "brightforth-c2b-hakikisha-service. Folders 1 and 2 are the two calls Safaricom makes. The staff requests need a Brightforth login with the ADMIN or FINANCE role. Keep the credentials in your local copy only.",
+    "description": "brightforth-c2b-hakikisha-service on port 9110. The M-Pesa C2B name lookup (Hakikisha) of brightforth-c2b-hakikisha-service. Set email and password in the collection variables, run Login first, then call anything. Admin requests need an account with the role shown in each request's description. The internal API key belongs in your local copy only. Requests added from the code say who may call them and, where the answer is a typed object, carry an example of its shape.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -351,6 +351,23 @@
           ]
         }
       }
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "No sign-in needed."
+          }
+        }
+      ]
     }
   ]
 }
