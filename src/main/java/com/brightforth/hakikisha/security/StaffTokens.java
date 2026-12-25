@@ -26,6 +26,20 @@ public class StaffTokens {
         Revoked.start(authUrl, internalKey);
     }
 
+    /** The user id of a genuine, current access token of any role, for a person's own data. Empty for anything else. */
+    public Optional<String> person(String bearer) {
+        if (bearer == null || bearer.isBlank()) return Optional.empty();
+        try {
+            Claims c = Jwts.parser().verifyWith(key).build().parseSignedClaims(bearer.trim()).getPayload();
+            String role = c.get("role", String.class);
+            String id = c.getSubject();
+            if (role == null || role.isBlank() || id == null || id.isBlank() || Revoked.is(c.get("sid", String.class))) return Optional.empty();
+            return Optional.of(id);
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+    }
+
     public Optional<Staff> verify(String bearer) {
         if (bearer == null || bearer.isBlank()) return Optional.empty();
         try {

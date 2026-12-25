@@ -60,6 +60,8 @@ Lookups are answered from a local copy so that they are fast and the wallet is n
 | Lookup log | The number is masked and no name is kept. Entries are deleted after 30 days |
 | Kill switch | `POST /api/v1/admin/lookup` with `{"enabled": false}` stops answering at once |
 | Status | `GET /api/v1/admin/status` shows the shortcode, the size of the copy, the last sync and the outcomes of the last day |
+| Data export | `GET /api/v1/privacy/export` with the person's own token returns the copy of their wallet account that this service holds |
+| Erased accounts | Every ten minutes the service asks the auth service which accounts were erased and removes their copy. The sync leaves those people out, because the wallet service still lists their account and would bring the name back |
 
 ## Getting started
 
@@ -137,7 +139,7 @@ Settings are read from environment variables, or from `.env` in the project root
 
 ## API
 
-Safaricom calls two endpoints. Everything under `/api/v1/admin` is for staff and expects `Authorization: Bearer <access token>` from the auth service. `/health` is open.
+Safaricom calls two endpoints. Everything under `/api/v1/admin` is for staff and expects `Authorization: Bearer <access token>` from the auth service. `/api/v1/privacy/export` is for the signed-in person, whatever their role. `/health` is open.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -148,6 +150,7 @@ Safaricom calls two endpoints. Everything under `/api/v1/admin` is for staff and
 | `POST` | `/api/v1/admin/sync` | Read the wallet's account list now |
 | `GET` | `/api/v1/admin/lookups` | Recent lookups, with the account number masked |
 | `GET` | `/api/v1/admin/accounts?q=` | Search the copy of the accounts by phone number, name or user id. At least 3 characters |
+| `GET` | `/api/v1/privacy/export` | The signed-in person's own data in this service: the copy of their wallet account |
 
 A lookup answers like this:
 

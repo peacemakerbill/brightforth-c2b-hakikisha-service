@@ -1,6 +1,6 @@
 # C2B Hakikisha Service: all routes
 
-8 routes, read from the controllers of this service. The same list is in the Postman collection in [`postman/`](../postman/) and, with a request form for each route, in the **All endpoints** tab of the console at `http://localhost:9110/console`.
+9 routes, read from the controllers of this service. The same list is in the Postman collection in [`postman/`](../postman/) and, with a request form for each route, in the **All endpoints** tab of the console at `http://localhost:9110/console`.
 
 How to read the tables:
 
@@ -18,6 +18,7 @@ How to read the tables:
 - [Hakikisha](#hakikisha) (1)
 - [Health](#health) (1)
 - [Oauth2](#oauth2) (1)
+- [Privacy](#privacy) (1)
 
 ## Admin accounts
 
@@ -66,3 +67,9 @@ How to read the tables:
 | Method | Path | Access | What it does | Body |
 |---|---|---|---|---|
 | `POST` | `/oauth2/v1/generate` | Safaricom (Basic or bearer token) | Generate. Query `grant_type` (optional). |  |
+
+## Privacy
+
+| Method | Path | Access | What it does | Body |
+|---|---|---|---|---|
+| `GET` | `/api/v1/privacy/export` | signed in | Export. |  |

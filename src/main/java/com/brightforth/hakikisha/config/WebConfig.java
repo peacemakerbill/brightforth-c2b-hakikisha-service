@@ -1,5 +1,6 @@
 package com.brightforth.hakikisha.config;
 
+import com.brightforth.hakikisha.security.PersonInterceptor;
 import com.brightforth.hakikisha.security.SafaricomInterceptor;
 import com.brightforth.hakikisha.security.StaffInterceptor;
 import java.util.List;
@@ -17,12 +18,14 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class WebConfig implements WebMvcConfigurer {
     private final SafaricomInterceptor safaricom;
     private final StaffInterceptor staff;
+    private final PersonInterceptor person;
     private final List<String> origins;
 
-    public WebConfig(SafaricomInterceptor safaricom, StaffInterceptor staff,
+    public WebConfig(SafaricomInterceptor safaricom, StaffInterceptor staff, PersonInterceptor person,
                      @Value("${app.allowed-origins}") List<String> origins) {
         this.safaricom = safaricom;
         this.staff = staff;
+        this.person = person;
         this.origins = origins;
     }
 
@@ -30,6 +33,7 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(safaricom).addPathPatterns("/api/v1/c2b/**");
         registry.addInterceptor(staff).addPathPatterns("/api/v1/admin/**");
+        registry.addInterceptor(person).addPathPatterns("/api/v1/privacy/**");
     }
 
     @Override

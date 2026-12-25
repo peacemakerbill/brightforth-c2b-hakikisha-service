@@ -353,6 +353,20 @@
       }
     },
     {
+      "name": "Privacy",
+      "item": [
+        {
+          "name": "Export",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/privacy/export",
+            "description": "Everything this service keeps about the signed-in person. Sign in first and use the token."
+          }
+        }
+      ]
+    },
+    {
       "name": "Health",
       "item": [
         {

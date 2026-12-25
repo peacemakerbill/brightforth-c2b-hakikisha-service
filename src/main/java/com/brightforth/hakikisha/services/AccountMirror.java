@@ -24,7 +24,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Keeps a copy of the wallet service's accounts, so a lookup never waits for another service. Safaricom allows only a few
- * seconds for an answer.
+ * seconds for an answer. Accounts the auth service has erased are left out of the copy.
  */
 @Service
 public class AccountMirror {
@@ -35,15 +35,17 @@ public class AccountMirror {
     private final WalletClient wallet;
     private final MongoTemplate mongo;
     private final Settings settings;
+    private final Erasure erasure;
     private final AtomicBoolean running = new AtomicBoolean(false);
     private volatile State last = new State(null, false, 0, "No sync has run yet");
 
-    public AccountMirror(Settings settings, MongoTemplate mongo,
+    public AccountMirror(Settings settings, MongoTemplate mongo, Erasure erasure,
                          @Value("${wallet.service.url}") String walletUrl,
                          @Value("${internal.api-key}") String internalKey,
                          @Value("${hakikisha.sync.read-timeout-seconds}") int readTimeoutSeconds) {
         this.settings = settings;
         this.mongo = mongo;
+        this.erasure = erasure;
         this.wallet = HttpClients.internal(WalletClient.class, walletUrl, internalKey, Duration.ofSeconds(readTimeoutSeconds));
     }
 
@@ -60,6 +62,8 @@ public class AccountMirror {
         if (!running.compareAndSet(false, true)) return -1;
         Date started = new Date();
         try {
+            // People whose account was erased stay out of the copy, although the wallet service still lists their account.
+            Set<String> erased = erasure.refresh();
             Set<String> keys = new HashSet<>();
             long saved = 0;
             int page = 0;
@@ -68,6 +72,7 @@ public class AccountMirror {
                 AccountsPage p = wallet.accounts(page, settings.pageSize);
                 if (p == null || p.content() == null) throw new IllegalStateException("The wallet service sent no list");
                 for (AccountRow r : p.content()) {
+                    if (r.userId() != null && erased.contains(r.userId())) continue;
                     String key = PhoneNumbers.normalize(r.accountNumber());
                     if (key == null) continue;
                     if (!keys.add(key)) {
