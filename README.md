@@ -1,8 +1,8 @@
 <img src="docs/assets/banner.svg" width="100%" alt="Brightforth C2B Hakikisha Service">
 
-# Brightforth C2B Hakikisha Service
+# <img src="docs/assets/icons/target.svg" width="28" height="28" alt="">&nbsp;Brightforth C2B Hakikisha Service
 
-[![CI](https://github.com/peacemakerbill/brightforth-c2b-hakikisha-service/actions/workflows/ci.yml/badge.svg)](https://github.com/peacemakerbill/brightforth-c2b-hakikisha-service/actions/workflows/ci.yml)
+[![CI](https://github.com/peacemakerbill/brightforth-c2b-hakikisha-service/actions/workflows/ci.yml/badge.svg)](https://github.com/peacemakerbill/brightforth-c2b-hakikisha-service/actions/workflows/ci.yml) ![Java 21](https://img.shields.io/badge/Java-21-FF5A36?labelColor=101014) ![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-1F7A4D?labelColor=101014) ![MongoDB database](https://img.shields.io/badge/MongoDB-database-1F7A4D?labelColor=101014) ![Port 9110](https://img.shields.io/badge/Port-9110-4B4B57?labelColor=101014)
 
 When a customer pays a paybill by hand, Safaricom can first ask the business whose account the number belongs to, and show that name on the customer's phone before they enter their PIN. This service answers that question for Brightforth. The account number is the owner's phone number, and the answer is the name on their wallet.
 
@@ -10,7 +10,7 @@ Java 21, Spring Boot 4.2, MongoDB. Runs on port `9110`.
 
 This service is the C2B half of Hakikisha: the name shown to a customer before they pay the paybill. The other half, the name check before the wallet pays money out to a phone (B2C Hakikisha), is part of the [wallet service](https://github.com/peacemakerbill/brightforth-wallet-service), because it needs the wallet's ledger and Safaricom credentials. Brightforth makes no business-to-business payments, so there is no B2B Hakikisha.
 
-## Contents
+## <img src="docs/assets/icons/bolt.svg" width="22" height="22" alt="">&nbsp;Contents
 
 - [What it does](#what-it-does)
 - [How it works](#how-it-works)
@@ -24,7 +24,7 @@ This service is the C2B half of Hakikisha: the name shown to a customer before t
 - [Deployment](#deployment)
 - [Troubleshooting](#troubleshooting)
 
-## What it does
+## <img src="docs/assets/icons/target.svg" width="22" height="22" alt="">&nbsp;What it does
 
 <img src="docs/assets/flow.svg" width="100%" alt="How a paybill name lookup is answered">
 
@@ -37,7 +37,7 @@ This service is the C2B half of Hakikisha: the name shown to a customer before t
 
 <img src="docs/assets/divider.svg" width="100%" alt="">
 
-## How it works
+## <img src="docs/assets/icons/map.svg" width="22" height="22" alt="">&nbsp;How it works
 
 When a customer pays to a paybill number, Safaricom can ask the owner of the paybill whose account the number is, and show that name to the customer before they pay. This service answers that question.
 
@@ -63,7 +63,7 @@ Lookups are answered from a local copy so that they are fast and the wallet is n
 | Data export | `GET /api/v1/privacy/export` with the person's own token returns the copy of their wallet account that this service holds |
 | Erased accounts | Every ten minutes the service asks the auth service which accounts were erased and removes their copy. The sync leaves those people out, because the wallet service still lists their account and would bring the name back |
 
-## Getting started
+## <img src="docs/assets/icons/rocket.svg" width="22" height="22" alt="">&nbsp;Getting started
 
 To run the whole platform at once, start with the [root repository](https://github.com/peacemakerbill/brightforth). The steps below run this service by itself. The wallet service must be running, because that is where the accounts come from.
 
@@ -109,7 +109,7 @@ curl http://localhost:9110/health
 
 Then open **http://localhost:9110/console**, sign in with an administrator account, and try a lookup for a phone number that has a wallet. The console asks for a token for you, so you never handle the credentials.
 
-## Configuration
+## <img src="docs/assets/icons/sliders.svg" width="22" height="22" alt="">&nbsp;Configuration
 
 Settings are read from environment variables, or from `.env` in the project root. `.env` is git-ignored.
 
@@ -137,7 +137,7 @@ Settings are read from environment variables, or from `.env` in the project root
 | `HAKIKISHA_FALLBACK_WAIT_SECONDS` | no | `3` | How long a lookup waits for the wallet when a number is not in the copy |
 | `HAKIKISHA_FALLBACK_COOLDOWN_SECONDS` | no | `30` | How long the service stops asking the wallet after it fails to answer |
 
-## API
+## <img src="docs/assets/icons/route.svg" width="22" height="22" alt="">&nbsp;API
 
 Safaricom calls two endpoints. Everything under `/api/v1/admin` is for staff and expects `Authorization: Bearer <access token>` from the auth service. `/api/v1/privacy/export` is for the signed-in person, whatever their role. `/health` is open.
 
@@ -166,7 +166,7 @@ A lookup answers like this:
 
 Errors are `422` for missing fields, `400` for an invalid shortcode or account number, and `500` for anything else. All 8 routes are in [docs/api.md](docs/api.md), with who may call each one and the fields of its request body. Each can also be tried from the **All endpoints** tab of the [console](#the-console-and-postman), and a Postman collection with a request for every route is in [`postman/`](postman/).
 
-## Registering with Safaricom
+## <img src="docs/assets/icons/shield.svg" width="22" height="22" alt="">&nbsp;Registering with Safaricom
 
 1. Deploy the service on a public HTTPS address, for example `https://hakikisha.example.com`. The console and `/internal` paths should not be reachable from the internet.
 2. Ask Safaricom for the C2B Hakikisha (name lookup) product on your paybill. You will be asked for the token address, `https://hakikisha.example.com/oauth2/v1/generate`, the lookup address, `https://hakikisha.example.com/api/v1/c2b/hakikisha/name-lookup`, and the username and password from your `.env`.
@@ -175,7 +175,7 @@ Errors are `422` for missing fields, `400` for an invalid shortcode or account n
 
 Safaricom controls the sandbox and production details of this product, and they change. Check the Daraja Developer Portal for the current steps.
 
-## The console and Postman
+## <img src="docs/assets/icons/monitor.svg" width="22" height="22" alt="">&nbsp;The console and Postman
 
 There are two ways to try this service without the app.
 
@@ -201,7 +201,7 @@ The console is a small web page that talks to the service the way the app does. 
 
 Path values such as `{{postId}}` are collection variables too: fill them in from earlier answers. Keep `internalApiKey` in your own copy of the collection and never commit it.
 
-## Project layout
+## <img src="docs/assets/icons/folder.svg" width="22" height="22" alt="">&nbsp;Project layout
 
 ```text
 src/main/java/com/brightforth/hakikisha/
@@ -216,7 +216,7 @@ src/main/java/com/brightforth/hakikisha/
 └── utils/           stateless helpers
 ```
 
-## Testing
+## <img src="docs/assets/icons/flask.svg" width="22" height="22" alt="">&nbsp;Testing
 
 ```bash
 ./mvnw verify
@@ -224,7 +224,7 @@ src/main/java/com/brightforth/hakikisha/
 
 This is the same command CI runs on every push and pull request. It runs the unit tests for phone numbers and token handling, and checks that the service compiles and packages.
 
-## Deployment
+## <img src="docs/assets/icons/cloud.svg" width="22" height="22" alt="">&nbsp;Deployment
 
 ### Docker
 
@@ -248,7 +248,7 @@ Ready-made files for Render, Fly.io, Railway and Coolify are in [`deploy/`](depl
 - [ ] `HAKIKISHA_PASSWORD` is long and random, and only Safaricom and this service have it
 - [ ] The wallet service is reachable from this one, and the copy of the accounts is not empty (`GET /api/v1/admin/status`)
 
-## Troubleshooting
+## <img src="docs/assets/icons/bug.svg" width="22" height="22" alt="">&nbsp;Troubleshooting
 
 | Problem | What to check |
 |---|---|
@@ -262,7 +262,7 @@ Ready-made files for Render, Fly.io, Railway and Coolify are in [`deploy/`](depl
 | CORS error in the browser | Add the frontend origin to `ALLOWED_ORIGINS` and restart |
 | Port 9110 already in use | Find the process with `lsof -i :9110`, or set `SERVER_PORT` |
 
-## Other repositories
+## <img src="docs/assets/icons/link.svg" width="22" height="22" alt="">&nbsp;Other repositories
 
 | Repository | Contents |
 |---|---|
