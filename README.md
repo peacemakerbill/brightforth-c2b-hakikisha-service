@@ -1,14 +1,14 @@
-<img src="docs/assets/banner.svg" width="100%" alt="Brightforth C2B Hakikisha Service">
+<img src="docs/assets/banner.svg" width="100%" alt="BrightSist C2B Hakikisha Service">
 
-# <img src="docs/assets/icons/target.svg" width="28" height="28" alt="">&nbsp;Brightforth C2B Hakikisha Service
+# <img src="docs/assets/icons/target.svg" width="28" height="28" alt="">&nbsp;BrightSist C2B Hakikisha Service
 
-[![CI](https://github.com/peacemakerbill/brightforth-c2b-hakikisha-service/actions/workflows/ci.yml/badge.svg)](https://github.com/peacemakerbill/brightforth-c2b-hakikisha-service/actions/workflows/ci.yml) ![Java 21](https://img.shields.io/badge/Java-21-FF5A36?labelColor=101014) ![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-1F7A4D?labelColor=101014) ![MongoDB database](https://img.shields.io/badge/MongoDB-database-1F7A4D?labelColor=101014) ![Port 9107](https://img.shields.io/badge/Port-9107-4B4B57?labelColor=101014)
+[![CI](https://github.com/peacemakerbill/brightsist-c2b-hakikisha-service/actions/workflows/ci.yml/badge.svg)](https://github.com/peacemakerbill/brightsist-c2b-hakikisha-service/actions/workflows/ci.yml) ![Java 21](https://img.shields.io/badge/Java-21-FF5A36?labelColor=101014) ![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-1F7A4D?labelColor=101014) ![MongoDB database](https://img.shields.io/badge/MongoDB-database-1F7A4D?labelColor=101014) ![Port 9107](https://img.shields.io/badge/Port-9107-4B4B57?labelColor=101014)
 
-When a customer pays a paybill by hand, Safaricom can first ask the business whose account the number belongs to, and show that name on the customer's phone before they enter their PIN. This service answers that question for Brightforth. The account number is the owner's phone number, and the answer is the name on their wallet.
+When a customer pays a paybill by hand, Safaricom can first ask the business whose account the number belongs to, and show that name on the customer's phone before they enter their PIN. This service answers that question for BrightSist. The account number is the owner's phone number, and the answer is the name on their wallet.
 
 Java 21, Spring Boot 4.2, MongoDB. Runs on port `9107`.
 
-This service is the C2B half of Hakikisha: the name shown to a customer before they pay the paybill. The other half, the name check before the wallet pays money out to a phone (B2C Hakikisha), is part of the [wallet service](https://github.com/peacemakerbill/brightforth-wallet-service), because it needs the wallet's ledger and Safaricom credentials. Brightforth makes no business-to-business payments, so there is no B2B Hakikisha.
+This service is the C2B half of Hakikisha: the name shown to a customer before they pay the paybill. The other half, the name check before the wallet pays money out to a phone (B2C Hakikisha), is part of the [wallet service](https://github.com/peacemakerbill/brightsist-wallet-service), because it needs the wallet's ledger and Safaricom credentials. BrightSist makes no business-to-business payments, so there is no B2B Hakikisha.
 
 ## <img src="docs/assets/icons/bolt.svg" width="22" height="22" alt="">&nbsp;Contents
 
@@ -65,7 +65,7 @@ Lookups are answered from a local copy so that they are fast and the wallet is n
 
 ## <img src="docs/assets/icons/rocket.svg" width="22" height="22" alt="">&nbsp;Getting started
 
-To run the whole platform at once, start with the [root repository](https://github.com/peacemakerbill/brightforth). The steps below run this service by itself. The wallet service must be running, because that is where the accounts come from.
+To run the whole platform at once, start with the [root repository](https://github.com/peacemakerbill/brightsist). The steps below run this service by itself. The wallet service must be running, because that is where the accounts come from.
 
 ### 1. Install the requirements
 
@@ -78,12 +78,12 @@ Maven is not needed. The wrapper (`./mvnw`) downloads it.
 ### 2. Create the settings
 
 ```bash
-git clone https://github.com/peacemakerbill/brightforth-c2b-hakikisha-service.git
-cd brightforth-c2b-hakikisha-service
+git clone https://github.com/peacemakerbill/brightsist-c2b-hakikisha-service.git
+cd brightsist-c2b-hakikisha-service
 cp .env.example .env
 ```
 
-Copy `JWT_PUBLIC_KEY` and `INTERNAL_API_KEY` from the auth service's `.env`. They must be identical. If you have not created them yet, the commands are in the [auth service setup](https://github.com/peacemakerbill/brightforth-auth-service#3-create-the-keys).
+Copy `JWT_PUBLIC_KEY` and `INTERNAL_API_KEY` from the auth service's `.env`. They must be identical. If you have not created them yet, the commands are in the [auth service setup](https://github.com/peacemakerbill/brightsist-auth-service#3-create-the-keys).
 
 Then set the three values that are specific to this service:
 
@@ -120,7 +120,7 @@ Settings are read from environment variables, or from `.env` in the project root
 | `HAKIKISHA_PASSWORD` | yes |  | The password Safaricom is given. At least 16 characters, and not the same as the username |
 | `JWT_PUBLIC_KEY` | yes |  | RSA public key that verifies staff tokens. Base64 DER. Same value in all services |
 | `INTERNAL_API_KEY` | yes |  | Key for service-to-service calls. At least 32 characters. Same value in all services |
-| `MONGODB_URI` | no | `mongodb://localhost:27017/brightforth_hakikisha?replicaSet=rs0&directConnection=true` | MongoDB connection string |
+| `MONGODB_URI` | no | `mongodb://localhost:27017/brightsist_hakikisha?replicaSet=rs0&directConnection=true` | MongoDB connection string |
 | `WALLET_SERVICE_URL` | production | `http://localhost:9105` | Where the wallet service is |
 | `AUTH_SERVICE_URL` | production | `http://localhost:9101` | Where the auth service is, for the list of logged-out sessions |
 | `SERVER_PORT` | no | `9107` | HTTP port |
@@ -193,7 +193,7 @@ The console is a small web page that talks to the service the way the app does. 
 
 ### Postman
 
-[`postman/Brightforth-Hakikisha.postman_collection.json`](postman/Brightforth-Hakikisha.postman_collection.json) holds a request for every route of the service, in folders that follow the paths. Import it, then:
+[`postman/BrightSist-Hakikisha.postman_collection.json`](postman/BrightSist-Hakikisha.postman_collection.json) holds a request for every route of the service, in folders that follow the paths. Import it, then:
 
 1. Open the collection variables. Set `email` and `password` to an account that exists. `baseUrl` is `http://localhost:9107` and `authUrl` is `http://localhost:9101`.
 2. Run **Login (run this first)**. Its test script stores `token` and `userId` for the other requests.
@@ -204,7 +204,7 @@ Path values such as `{{postId}}` are collection variables too: fill them in from
 ## <img src="docs/assets/icons/folder.svg" width="22" height="22" alt="">&nbsp;Project layout
 
 ```text
-src/main/java/com/brightforth/hakikisha/
+src/main/java/com/brightsist/hakikisha/
 ├── controllers/     HTTP endpoints
 ├── services/        lookup, the copy of the accounts, the sync, the kill switch, the audit log
 ├── models/          MongoDB documents, with enums in models/enums/
@@ -229,10 +229,10 @@ This is the same command CI runs on every push and pull request. It runs the uni
 ### Docker
 
 ```bash
-docker build -t brightforth-c2b-hakikisha-service .
+docker build -t brightsist-c2b-hakikisha-service .
 cp deploy/env/production.env.example production.env   # fill this in, do not commit it
-docker run -d --name brightforth-c2b-hakikisha-service --restart unless-stopped \
-  --env-file production.env -p 127.0.0.1:9107:9107 brightforth-c2b-hakikisha-service
+docker run -d --name brightsist-c2b-hakikisha-service --restart unless-stopped \
+  --env-file production.env -p 127.0.0.1:9107:9107 brightsist-c2b-hakikisha-service
 ```
 
 ### Hosting platforms
@@ -266,12 +266,12 @@ Ready-made files for Render, Fly.io, Railway and Coolify are in [`deploy/`](depl
 
 | Repository | Contents |
 |---|---|
-| [brightforth](https://github.com/peacemakerbill/brightforth) | Start here: architecture, local setup, production deployment |
-| [brightforth-auth-service](https://github.com/peacemakerbill/brightforth-auth-service) | Accounts, sign-in, 2FA, passkeys, KYC, roles |
-| [brightforth-wallet-service](https://github.com/peacemakerbill/brightforth-wallet-service) | Double-entry ledger, M-Pesa deposits and payouts, paybill, withdrawals |
-| **brightforth-c2b-hakikisha-service** (this repository) | Name lookup that Safaricom calls before a paybill payment |
-| [brightforth-funding-service](https://github.com/peacemakerbill/brightforth-funding-service) | Campaigns, contributions, milestone releases, refunds |
-| [brightforth-flutter-frontend](https://github.com/peacemakerbill/brightforth-flutter-frontend) | The app, for web, Android, iOS and desktop |
+| [brightsist](https://github.com/peacemakerbill/brightsist) | Start here: architecture, local setup, production deployment |
+| [brightsist-auth-service](https://github.com/peacemakerbill/brightsist-auth-service) | Accounts, sign-in, 2FA, passkeys, KYC, roles |
+| [brightsist-wallet-service](https://github.com/peacemakerbill/brightsist-wallet-service) | Double-entry ledger, M-Pesa deposits and payouts, paybill, withdrawals |
+| **brightsist-c2b-hakikisha-service** (this repository) | Name lookup that Safaricom calls before a paybill payment |
+| [brightsist-funding-service](https://github.com/peacemakerbill/brightsist-funding-service) | Campaigns, contributions, milestone releases, refunds |
+| [brightsist-flutter-frontend](https://github.com/peacemakerbill/brightsist-flutter-frontend) | The app, for web, Android, iOS and desktop |
 
 ---
 

@@ -11,14 +11,14 @@ spec:
     matchLabels: {app: c2b-hakikisha}
   template:
     metadata:
-      labels: {app: c2b-hakikisha, app.kubernetes.io/part-of: brightforth}
+      labels: {app: c2b-hakikisha, app.kubernetes.io/part-of: brightsist}
     spec:
       enableServiceLinks: false
       automountServiceAccountToken: false
       securityContext: {runAsNonRoot: true, runAsUser: 65534, runAsGroup: 65534, fsGroup: 65534}
       containers:
         - name: c2b-hakikisha
-          image: brightforth/brightforth-c2b-hakikisha:local
+          image: brightsist/brightsist-c2b-hakikisha:local
           imagePullPolicy: IfNotPresent
           ports:
             - {containerPort: 9107}
