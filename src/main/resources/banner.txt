@@ -6,7 +6,7 @@ ${AnsiColor.BRIGHT_WHITE} / /_/ / /  / / /_/ / / / / /_  ${AnsiColor.BRIGHT_RED}
 ${AnsiColor.BRIGHT_WHITE}/_.___/_/  /_/\__, /_/ /_/\__/  ${AnsiColor.BRIGHT_RED}/_/  \____/_/   \__/_/ /_/
 ${AnsiColor.BRIGHT_WHITE}             /____/             ${AnsiColor.BRIGHT_RED}
 ${AnsiColor.DEFAULT}
-  ${AnsiColor.BRIGHT_WHITE}C2B Hakikisha Service${AnsiColor.DEFAULT}   port ${server.port:9110}   v${application.version:1.0.0}
+  ${AnsiColor.BRIGHT_WHITE}C2B Hakikisha Service${AnsiColor.DEFAULT}   port ${server.port:9107}   v${application.version:1.0.0}
   M-Pesa paybill name lookup
   Spring Boot ${spring-boot.version}
   ${AnsiColor.BRIGHT_RED}Your future doesn't have to look like your past.${AnsiColor.DEFAULT}

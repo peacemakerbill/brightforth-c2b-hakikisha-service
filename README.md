@@ -2,11 +2,11 @@
 
 # <img src="docs/assets/icons/target.svg" width="28" height="28" alt="">&nbsp;Brightforth C2B Hakikisha Service
 
-[![CI](https://github.com/peacemakerbill/brightforth-c2b-hakikisha-service/actions/workflows/ci.yml/badge.svg)](https://github.com/peacemakerbill/brightforth-c2b-hakikisha-service/actions/workflows/ci.yml) ![Java 21](https://img.shields.io/badge/Java-21-FF5A36?labelColor=101014) ![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-1F7A4D?labelColor=101014) ![MongoDB database](https://img.shields.io/badge/MongoDB-database-1F7A4D?labelColor=101014) ![Port 9110](https://img.shields.io/badge/Port-9110-4B4B57?labelColor=101014)
+[![CI](https://github.com/peacemakerbill/brightforth-c2b-hakikisha-service/actions/workflows/ci.yml/badge.svg)](https://github.com/peacemakerbill/brightforth-c2b-hakikisha-service/actions/workflows/ci.yml) ![Java 21](https://img.shields.io/badge/Java-21-FF5A36?labelColor=101014) ![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-1F7A4D?labelColor=101014) ![MongoDB database](https://img.shields.io/badge/MongoDB-database-1F7A4D?labelColor=101014) ![Port 9107](https://img.shields.io/badge/Port-9107-4B4B57?labelColor=101014)
 
 When a customer pays a paybill by hand, Safaricom can first ask the business whose account the number belongs to, and show that name on the customer's phone before they enter their PIN. This service answers that question for Brightforth. The account number is the owner's phone number, and the answer is the name on their wallet.
 
-Java 21, Spring Boot 4.2, MongoDB. Runs on port `9110`.
+Java 21, Spring Boot 4.2, MongoDB. Runs on port `9107`.
 
 This service is the C2B half of Hakikisha: the name shown to a customer before they pay the paybill. The other half, the name check before the wallet pays money out to a phone (B2C Hakikisha), is part of the [wallet service](https://github.com/peacemakerbill/brightforth-wallet-service), because it needs the wallet's ledger and Safaricom credentials. Brightforth makes no business-to-business payments, so there is no B2B Hakikisha.
 
@@ -104,10 +104,10 @@ There are no defaults for these, on purpose. The service refuses to start withou
 On Windows use `mvnw.cmd spring-boot:run`. Check that it is up:
 
 ```bash
-curl http://localhost:9110/health
+curl http://localhost:9107/health
 ```
 
-Then open **http://localhost:9110/console**, sign in with an administrator account, and try a lookup for a phone number that has a wallet. The console asks for a token for you, so you never handle the credentials.
+Then open **http://localhost:9107/console**, sign in with an administrator account, and try a lookup for a phone number that has a wallet. The console asks for a token for you, so you never handle the credentials.
 
 ## <img src="docs/assets/icons/sliders.svg" width="22" height="22" alt="">&nbsp;Configuration
 
@@ -123,7 +123,7 @@ Settings are read from environment variables, or from `.env` in the project root
 | `MONGODB_URI` | no | `mongodb://localhost:27017/brightforth_hakikisha?replicaSet=rs0&directConnection=true` | MongoDB connection string |
 | `WALLET_SERVICE_URL` | production | `http://localhost:9105` | Where the wallet service is |
 | `AUTH_SERVICE_URL` | production | `http://localhost:9101` | Where the auth service is, for the list of logged-out sessions |
-| `SERVER_PORT` | no | `9110` | HTTP port |
+| `SERVER_PORT` | no | `9107` | HTTP port |
 | `ALLOWED_ORIGINS` | production | `http://localhost:*,http://127.0.0.1:*` | Origins allowed by CORS, comma separated |
 | `CONSOLE_ENABLED` | no | `true` | Serves the test console at `/console`. **Set to `false` in production** |
 | `HAKIKISHA_TOKEN_TTL_SECONDS` | no | `3599` | How long a token given to Safaricom lasts |
@@ -181,7 +181,7 @@ There are two ways to try this service without the app.
 
 ### The console
 
-The console is a small web page that talks to the service the way the app does. `./dev.sh start` serves it on its own at **http://localhost:9210**, and the service serves the same files at **http://localhost:9110/console** unless `CONSOLE_ENABLED=false`. It is for development only. Do not publish it.
+The console is a small web page that talks to the service the way the app does. `./dev.sh start` serves it on its own at **http://localhost:9207**, and the service serves the same files at **http://localhost:9107/console** unless `CONSOLE_ENABLED=false`. It is for development only. Do not publish it.
 
 **Signing in and signing up.** Every step is its own page with its own address, the same steps as the app: sign in (`#/signin`), create account in two steps (`#/signup`, then `#/signup/details`), check your email (`#/sent`), forgot password (`#/forgot`), set a new password with the 6 digit code (`#/reset`), resend the activation link (`#/resend`) and the second step for accounts that use an authenticator app, an OTP or a prompt (`#/verify`). The sign in page also offers a passkey. Google, GitHub and Facebook appear under sign in and under create account with their own logos, which follow the light or dark look. A provider works when its client ID and secret are in the auth service `.env` and the administrator has switched it on. Until then pressing it explains what is missing. Signing in with a provider for the first time creates the account, so it is also the way to sign up. If the auth service on port 9101 is not running, the page says so.
 
@@ -195,7 +195,7 @@ The console is a small web page that talks to the service the way the app does. 
 
 [`postman/Brightforth-Hakikisha.postman_collection.json`](postman/Brightforth-Hakikisha.postman_collection.json) holds a request for every route of the service, in folders that follow the paths. Import it, then:
 
-1. Open the collection variables. Set `email` and `password` to an account that exists. `baseUrl` is `http://localhost:9110` and `authUrl` is `http://localhost:9101`.
+1. Open the collection variables. Set `email` and `password` to an account that exists. `baseUrl` is `http://localhost:9107` and `authUrl` is `http://localhost:9101`.
 2. Run **Login (run this first)**. Its test script stores `token` and `userId` for the other requests.
 3. Call anything. A request's description says who may call it. Admin requests need an account with that role.
 
@@ -232,7 +232,7 @@ This is the same command CI runs on every push and pull request. It runs the uni
 docker build -t brightforth-c2b-hakikisha-service .
 cp deploy/env/production.env.example production.env   # fill this in, do not commit it
 docker run -d --name brightforth-c2b-hakikisha-service --restart unless-stopped \
-  --env-file production.env -p 127.0.0.1:9110:9110 brightforth-c2b-hakikisha-service
+  --env-file production.env -p 127.0.0.1:9107:9107 brightforth-c2b-hakikisha-service
 ```
 
 ### Hosting platforms
@@ -260,7 +260,7 @@ Ready-made files for Render, Fly.io, Railway and Coolify are in [`deploy/`](depl
 | `401` on the token endpoint | The username or password sent by Safaricom does not match `.env` |
 | `401` on every staff request | The token has expired, or `JWT_PUBLIC_KEY` does not match the key pair the auth service signs with |
 | CORS error in the browser | Add the frontend origin to `ALLOWED_ORIGINS` and restart |
-| Port 9110 already in use | Find the process with `lsof -i :9110`, or set `SERVER_PORT` |
+| Port 9107 already in use | Find the process with `lsof -i :9107`, or set `SERVER_PORT` |
 
 ## <img src="docs/assets/icons/link.svg" width="22" height="22" alt="">&nbsp;Other repositories
 

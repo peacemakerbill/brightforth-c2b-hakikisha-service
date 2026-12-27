@@ -1,6 +1,6 @@
 # C2B Hakikisha Service: all routes
 
-9 routes, read from the controllers of this service. The same list is in the Postman collection in [`postman/`](../postman/) and, with a request form for each route, in the **All endpoints** tab of the console at `http://localhost:9110/console`.
+9 routes, read from the controllers of this service. The same list is in the Postman collection in [`postman/`](../postman/) and, with a request form for each route, in the **All endpoints** tab of the console at `http://localhost:9107/console`.
 
 How to read the tables:
 

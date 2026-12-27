@@ -9,6 +9,6 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /build/target/brightforth-c2b-hakikisha-service-1.0.0.jar app.jar
 USER 65534
-ENV PORT=9110
-EXPOSE 9110
+ENV PORT=9107
+EXPOSE 9107
 ENTRYPOINT ["sh", "-c", "exec java -XX:MaxRAMPercentage=75 -jar app.jar --server.port=${PORT}"]

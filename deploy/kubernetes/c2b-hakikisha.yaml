@@ -21,7 +21,7 @@ spec:
           image: brightforth/brightforth-c2b-hakikisha:local
           imagePullPolicy: IfNotPresent
           ports:
-            - {containerPort: 9110}
+            - {containerPort: 9107}
           # Public addresses, and the database, come from this map. k8s.sh writes it.
           envFrom:
             - configMapRef: {name: c2b-hakikisha-urls, optional: true}
@@ -35,14 +35,14 @@ spec:
             - {name: env, mountPath: /app/.env, subPath: .env, readOnly: true}
             - {name: tmp, mountPath: /tmp}
           startupProbe:
-            httpGet: {path: /health, port: 9110}
+            httpGet: {path: /health, port: 9107}
             periodSeconds: 5
             failureThreshold: 60
           readinessProbe:
-            httpGet: {path: /health, port: 9110}
+            httpGet: {path: /health, port: 9107}
             periodSeconds: 10
           livenessProbe:
-            httpGet: {path: /health, port: 9110}
+            httpGet: {path: /health, port: 9107}
             periodSeconds: 20
           securityContext:
             allowPrivilegeEscalation: false
@@ -62,4 +62,4 @@ metadata:
 spec:
   selector: {app: c2b-hakikisha}
   ports:
-    - {port: 9110, targetPort: 9110}
+    - {port: 9107, targetPort: 9107}

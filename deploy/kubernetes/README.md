@@ -2,7 +2,7 @@
 
 # <img src="../../docs/assets/icons/cloud.svg" width="28" height="28" alt="">&nbsp;brightforth-c2b-hakikisha-service on Kubernetes
 
-![Kubernetes 1.28 or newer](https://img.shields.io/badge/Kubernetes-1.28%2B-2563EB?labelColor=101014) ![Port 9110](https://img.shields.io/badge/Port-9110-4B4B57?labelColor=101014) ![Secrets from .env](https://img.shields.io/badge/Secrets-from%20.env-1F7A4D?labelColor=101014)
+![Kubernetes 1.28 or newer](https://img.shields.io/badge/Kubernetes-1.28%2B-2563EB?labelColor=101014) ![Port 9107](https://img.shields.io/badge/Port-9107-4B4B57?labelColor=101014) ![Secrets from .env](https://img.shields.io/badge/Secrets-from%20.env-1F7A4D?labelColor=101014)
 
 <img src="../../docs/assets/flow.svg" width="100%" alt="">
 

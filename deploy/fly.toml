@@ -5,11 +5,11 @@ primary_region = "jnb"
   dockerfile = "../Dockerfile"
 
 [env]
-  PORT = "9110"
+  PORT = "9107"
   CONSOLE_ENABLED = "false"
 
 [http_service]
-  internal_port = 9110
+  internal_port = 9107
   force_https = true
   auto_stop_machines = "stop"
   auto_start_machines = true
